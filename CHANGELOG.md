@@ -45,6 +45,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   missing).
 - Clarified in the README that LTHR zones keep the default labels, and that
   custom zones stay `high` reliability in caution mode.
+- Corrected the sources given for `MaxHrFormula.nes`, `gellish2007`, `astrand`
+  and `millerFaulkner`. The formulas and names are unchanged.
+- Documented that guidelines define moderate effort differently by country, how
+  to match a national scale with `bands`, and that `bands` apply to the heart
+  rate reserve when Karvonen is selected.
 
 ## [0.0.2] - 2026-04-17
 

@@ -88,7 +88,7 @@ NOTE: `calculateZones` returns `null` only when no method in the priority chain 
 == Adding a resting heart rate
 
 Supplying `restingHr` on its own does not change the zones.
-The HRR/Karvonen method needs a measured max HR as well, because applying reserve-based bands to an age-estimated max overstates every zone and carries the estimate's error into them:
+This package uses the HRR/Karvonen method only when a measured max HR is also set: the default bands are percentages of max HR, and applied to the reserve they start zone 1 at moderate effort.
 
 [source,dart]
 ----

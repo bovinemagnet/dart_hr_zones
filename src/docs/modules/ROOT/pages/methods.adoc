@@ -113,7 +113,7 @@ final config = calculateZones(HealthProfile(
 === When to use
 
 Use the LTHR method when the athlete has a measured lactate threshold heart rate — for example from a 30-minute time-trial protocol or a lab lactate test.
-LTHR is a measured threshold value and, when available, provides a stronger anchor than the HRR fallback because it reflects actual metabolic thresholds rather than an estimated maximum.
+LTHR is a measured threshold value and, when available, provides a stronger anchor than the HRR fallback because it reflects actual metabolic thresholds rather than a maximum.
 
 === Required inputs
 
@@ -176,7 +176,7 @@ for (final zone in config.zones) {
 === When to use
 
 Use HRR/Karvonen when you have both a measured max HR and a resting heart rate.
-It scales zones relative to the usable heart rate range (max minus resting), which makes zones more accurate for athletes with a low resting HR than a simple percentage of max.
+It scales zones to the usable range between resting and max HR, so a lower resting HR gives different zones for the same max.
 
 === Required inputs
 
@@ -213,10 +213,11 @@ final config2 = calculateZones(HealthProfile(
 
 * If `restingHr` is missing, Karvonen is skipped and the calculator falls back to percent-of-measured-max.
 * If `measuredMaxHr` is missing, Karvonen is skipped even when `restingHr` is set, and the calculator falls back to percent-of-estimated-max.
-* [[karvonen-estimated]]Karvonen is never applied to an age-estimated max. Karvonen applies the default bands (50/60/70/80/90 %), which are percentages of max HR, to the reserve, so every zone sits well above the same percentage of max.
+* [[karvonen-estimated]]This package never applies Karvonen to an age-estimated max, although it is often used that way elsewhere. Karvonen applies the default bands (50/60/70/80/90 %), which are percentages of max HR, to the reserve, so every zone sits well above the same percentage of max.
   For age 52 (Tanaka max 172) with a resting HR of 65, Karvonen would place zone 1 at 119–129 bpm, which is 69–75 % of max and moderate intensity by ACSM classification rather than recovery.
   Percent of estimated max gives 86–103 / 103–120 / 120–138 / 138–155 / 155–172 bpm.
-  Any error in the age estimate would also be carried into every Karvonen zone.
+* The same upward shift applies with a measured max: with a max of 185 and a resting HR of 60, zone 1 starts at 123 bpm, which is 66 % of max.
+  Callers who want percent-of-max zones should leave `restingHr` unset, or pass `bands` suited to the reserve.
 
 == Percent of measured max
 
