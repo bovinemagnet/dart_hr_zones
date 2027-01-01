@@ -4,7 +4,7 @@
 [![CI](https://github.com/bovinemagnet/dart_hr_zones/actions/workflows/ci.yaml/badge.svg)](https://github.com/bovinemagnet/dart_hr_zones/actions/workflows/ci.yaml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-A **pure-Dart** heart rate zone calculator with five calculation methods,
+A **pure-Dart** heart rate zone calculator with six calculation methods,
 automatic priority selection, reliability grading, and time-in-zone analysis.
 
 Zero runtime dependencies. Works with every Dart target — Flutter, server,
@@ -16,7 +16,7 @@ CLI, and web.
 
 | Feature | Details |
 |---|---|
-| **5 calculation methods** | Custom · Clinician cap · HRR/Karvonen · % of measured max · % of estimated max |
+| **6 calculation methods** | Custom · Clinician cap · LTHR (Friel) · HRR/Karvonen · % of measured max · % of estimated max |
 | **Modern max-HR formulas** | Tanaka (default), Fox 220, and Nes — selectable per profile |
 | **Priority chain** | Automatically picks the most reliable method the data supports |
 | **Reliability grading** | `high` / `medium` / `low` based on input quality and medical flags |
@@ -136,13 +136,16 @@ calculateZones(HealthProfile(clinicianMaxHr: 160));
 Anchors zones on a measured lactate threshold heart rate using Joe Friel's
 five-zone bands (percentages of LTHR):
 
-| Zone | % of LTHR | Descriptor |
-|------|-----------|------------|
+| Zone | % of LTHR | Friel's name |
+|------|-----------|--------------|
 | 1 | 0 – 84 % | Recovery |
 | 2 | 85 – 89 % | Aerobic |
 | 3 | 90 – 94 % | Tempo |
 | 4 | 95 – 99 % | Subthreshold |
 | 5 | ≥ 100 % | Suprathreshold |
+
+The returned zones keep the package's default labels. Pass `labels`,
+`effortLabels` or `descriptiveLabels` to `calculateZones` to show Friel's names.
 
 Reliability: **high** (or **low** with caution flags and no clinician cap).
 
@@ -232,8 +235,9 @@ Set `betaBlocker: true` or `heartCondition: true` to flag a caution profile.
   reliability — the prescribed cap is the definitive max and caution flags
   do not override the clinician's guidance.
 - **If no clinician cap is set**, the chosen method still runs but reliability
-  is forced to **low** and `ZoneConfiguration.reason` names the triggering
-  flags, inviting the user to obtain a clinician cap.
+  is forced to **low** (custom zones stay **high**) and
+  `ZoneConfiguration.reason` names the triggering flags, inviting the user to
+  obtain a clinician cap.
 
 ```dart
 calculateZones(HealthProfile(

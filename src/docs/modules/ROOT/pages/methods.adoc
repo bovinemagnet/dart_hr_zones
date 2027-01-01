@@ -62,7 +62,7 @@ final config = calculateZones(HealthProfile(
 === Gotchas
 
 * `lowerPercent` and `upperPercent` on each `CalculatedZone` are both `0` — percentages are not meaningful when BPM bounds are explicitly provided.
-* Other `HealthProfile` fields are ignored by this method, but caution flags still populate in `ZoneConfiguration.reason` as informational context.
+* Other `HealthProfile` fields are ignored by this method, including caution flags: `reliability` stays `high` and `ZoneConfiguration.reason` does not mention them.
 
 == Clinician cap
 
@@ -71,7 +71,7 @@ final config = calculateZones(HealthProfile(
 === When to use
 
 Use the clinician cap when a prescribing clinician has specified a maximum heart rate the patient must not exceed.
-This is the only method that overrides caution mode — even when `betaBlocker` or `heartCondition` are set, the clinician's guidance takes precedence and reliability remains `high`.
+Like custom zones, this method is not downgraded by caution mode — even when `betaBlocker` or `heartCondition` are set, the clinician's guidance takes precedence and reliability remains `high`.
 
 === Required inputs
 
@@ -131,6 +131,8 @@ LTHR is a measured threshold value and, when available, provides a stronger anch
 |4 |95 – 99 % |Subthreshold
 |5 |>= 100 % |Suprathreshold
 |===
+
+These descriptors are Friel's names; the returned zones keep the default labels (`descriptiveLabel` is Recovery, Aerobic, Aerobic, Anaerobic, VO₂ Max), so pass `labels`, `effortLabels` or `descriptiveLabels` to `calculateZones` to use Friel's.
 
 `ZoneConfiguration.maxHr` holds the LTHR value (not a true maximum HR) when this method is active.
 `CalculatedZone.lowerPercent` and `upperPercent` are fractions of LTHR.

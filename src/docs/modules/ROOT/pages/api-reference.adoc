@@ -194,7 +194,7 @@ Holds the `a` and `b` weighting pair for Banister TRIMP.
 
 |`high` |Custom, clinician cap, or measured data without caution flags.
 |`medium` |Age-estimated max without caution flags (Karvonen is never `medium`).
-|`low` |Any non-clinician-cap method with caution mode active.
+|`low` |Any method other than `custom` or `clinicianCap` with caution mode active.
 |===
 
 === MaxHrFormula

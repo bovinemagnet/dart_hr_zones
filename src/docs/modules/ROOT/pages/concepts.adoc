@@ -24,7 +24,7 @@ Every calculation method in this library derives zone boundaries from an *anchor
 |2 |Zone 2 – Base Fitness |Light |Aerobic |60 – 70 %
 |3 |Zone 3 – Aerobic |Moderate |Aerobic |70 – 80 %
 |4 |Zone 4 – Lactate Threshold |Hard |Anaerobic |80 – 90 %
-|5 |Zone 5 – VO2 Max |Very Hard |VO2 Max |90 – 100 %
+|5 |Zone 5 – VO₂ Max |Very Hard |VO₂ Max |90 – 100 %
 |===
 
 Zone 5 has no upper bound (`upperBound` is `null`); it extends to the maximum heart rate.
@@ -63,7 +63,7 @@ The priority order is:
 |6 |Percent of estimated max |`HealthProfile.age` set (uses `maxHrFormula`)
 |===
 
-`calculateZones` returns `null` only when none of the six methods has sufficient data — in practice this means no age, no measured max, no LTHR, and no custom zones were supplied.
+`calculateZones` returns `null` only when none of the six methods has sufficient data — in practice this means no age, no measured max, no clinician cap, no LTHR, and no custom zones were supplied.
 
 == Reliability grading
 
@@ -79,27 +79,27 @@ The grading rules are:
 
 `high`:: Custom zones; clinician cap (always, even with caution flags); measured max HR without caution; Karvonen with measured max HR without caution; LTHR without caution.
 `medium`:: Estimated max HR without caution. Resting HR does not raise this: with only an age-estimated max it is ignored for zones.
-`low`:: Any non-clinician-cap result when caution mode is active (beta-blocker or heart condition set).
+`low`:: Any result other than custom zones or clinician cap when caution mode is active (beta-blocker or heart condition set).
 
 See xref:caution-mode.adoc[Caution Mode] for a full explanation of how caution flags interact with reliability and the clinician cap.
 
 == The reason string
 
 `ZoneConfiguration.reason` is a human-readable sentence explaining which method was used and why.
-It names any active caution flags and suggests a follow-up action when reliability is below `high`.
+It names any active caution flags and suggests a follow-up action when caution mode lowers reliability to `low`.
 Use it as tooltip or subtitle text in a UI.
 
 Example reason strings:
 
 [source,text]
 ----
-"Using heart rate reserve (Karvonen) method with measured maximum heart rate."
+"Using heart rate reserve (Karvonen) method"
 
-"Caution mode (beta blocker medication reported). Using percentage of estimated
-maximum heart rate (Tanaka). Consider setting a clinician-provided maximum
-heart rate."
+"Caution mode (beta blocker medication reported). Using age-estimated maximum
+heart rate (Tanaka (208 − 0.7 × age)). Consider setting a clinician-provided
+maximum heart rate."
 
-"Using clinician-prescribed maximum heart rate."
+"Using clinician-provided maximum heart rate"
 ----
 
 == CalculatedZone fields
