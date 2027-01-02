@@ -4,7 +4,7 @@
 [![CI](https://github.com/bovinemagnet/dart_hr_zones/actions/workflows/ci.yaml/badge.svg)](https://github.com/bovinemagnet/dart_hr_zones/actions/workflows/ci.yaml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-A **pure-Dart** heart rate zone calculator with five calculation methods,
+A **pure-Dart** heart rate zone calculator with six calculation methods,
 automatic priority selection, reliability grading, and time-in-zone analysis.
 
 Zero runtime dependencies. Works with every Dart target — Flutter, server,
@@ -16,7 +16,7 @@ CLI, and web.
 
 | Feature | Details |
 |---|---|
-| **5 calculation methods** | Custom · Clinician cap · HRR/Karvonen · % of measured max · % of estimated max |
+| **6 calculation methods** | Custom · Clinician cap · LTHR (Friel) · HRR/Karvonen · % of measured max · % of estimated max |
 | **Modern max-HR formulas** | Tanaka (default), Fox 220, and Nes — selectable per profile |
 | **Priority chain** | Automatically picks the most reliable method the data supports |
 | **Reliability grading** | `high` / `medium` / `low` based on input quality and medical flags |
@@ -62,10 +62,10 @@ legacy `220 − age` formula for adults over 40.
 |---|---|---|---|
 | `tanaka` (default) | `208 − 0.7 × age` | Tanaka, Monahan & Seals, 2001 | General adult population — modern consensus |
 | `fox220` | `220 − age` | Fox, Naughton & Haskell, 1971 | Legacy compatibility or educational contexts |
-| `nes` | `211 − 0.64 × age` | Nes et al., 2013 | Fit adults; large Norwegian-cohort derivation |
+| `nes` | `211 − 0.64 × age` | Nes et al., 2013 | Alternative derived from 3,320 healthy Norwegian adults |
 | `gellish2007` | `207 − 0.7 × age` | Gellish et al., 2007 | General adult population — alternative to Tanaka |
-| `astrand` | `216.6 − 0.84 × age` | Åstrand, 1952 | Historical baseline; steeper age-related decline |
-| `millerFaulkner` | `217 − 0.85 × age` | Miller, Wallace & Eggert, 1993 | Mixed cohorts; adjustment of Fox-style formulas |
+| `astrand` | `216.6 − 0.84 × age` | Robergs & Landwehr, 2002, from Åstrand's 1952 data | Comparison only; fitted to ages 11–33 |
+| `millerFaulkner` | `217 − 0.85 × age` | Attributed to Miller et al., 1993; closest match is Cooper's `217 − 0.845 × age` | Matching tools that use this formula |
 
 ```dart
 // Default — Tanaka
@@ -82,6 +82,10 @@ MaxHrFormula.tanaka.apply(30);  // 187
 MaxHrFormula.fox220.apply(30);  // 190
 MaxHrFormula.nes.apply(30);     // 192
 ```
+
+The standard error of these estimates is about 11 bpm, so roughly one person in
+three is further than that from the prediction. A measured max is better than
+choosing between formulas.
 
 ---
 
@@ -136,13 +140,16 @@ calculateZones(HealthProfile(clinicianMaxHr: 160));
 Anchors zones on a measured lactate threshold heart rate using Joe Friel's
 five-zone bands (percentages of LTHR):
 
-| Zone | % of LTHR | Descriptor |
-|------|-----------|------------|
+| Zone | % of LTHR | Friel's name |
+|------|-----------|--------------|
 | 1 | 0 – 84 % | Recovery |
 | 2 | 85 – 89 % | Aerobic |
 | 3 | 90 – 94 % | Tempo |
 | 4 | 95 – 99 % | Subthreshold |
 | 5 | ≥ 100 % | Suprathreshold |
+
+The returned zones keep the package's default labels. Pass `labels`,
+`effortLabels` or `descriptiveLabels` to `calculateZones` to show Friel's names.
 
 Reliability: **high** (or **low** with caution flags and no clinician cap).
 
@@ -158,15 +165,18 @@ calculateZones(HealthProfile(lactateThresholdHr: 160));
 targetHR = (maxHR − restingHR) × intensity + restingHR
 ```
 
-Uses the Heart Rate Reserve so zones scale correctly for fit athletes with a
-low resting HR. Requires a measured max HR. Reliability: **high** (or **low**
-with caution flags and no clinician cap).
+Scales zones to the heart rate reserve, the range between resting and max HR.
+Used only when `measuredMaxHr` is set. Reliability: **high**
+(or **low** with caution flags and no clinician cap).
 
-Karvonen is not applied to an age-estimated max. The default bands are
-percentages of max HR; applied to the reserve they shift every zone up. For
+This package does not apply Karvonen to an age-estimated max. The default bands
+are percentages of max HR; applied to the reserve they shift every zone up. For
 age 52 (Tanaka max 172) and resting HR 65, zone 1 "Recovery" would start at
-119 bpm, 69 % of max, which is moderate effort. The estimate's error would
-also be carried into every zone.
+119 bpm, 69 % of max, which is moderate effort.
+
+The same shift applies with a measured max: in the example below zone 1 starts
+at 123 bpm, 66 % of max. For percent-of-max zones leave `restingHr` unset, or
+pass `bands` chosen for the reserve.
 
 ```dart
 calculateZones(HealthProfile(measuredMaxHr: 185, restingHr: 60));
@@ -222,6 +232,36 @@ calculateZones(
 );
 ```
 
+### Differences between countries
+
+Health bodies start "moderate" effort at different percentages of max HR:
+
+| Source | Moderate effort |
+|---|---|
+| [ACSM (US)](https://pmc.ncbi.nlm.nih.gov/articles/PMC8446279/) | 64 – 76 % |
+| [ESC (Europe)](https://pmc.ncbi.nlm.nih.gov/articles/PMC8446279/) | 55 – 74 % |
+| [British Heart Foundation (UK)](https://www.bhf.org.uk/informationsupport/heart-matters-magazine/medical/ask-the-experts/heart-rate-exercise) | 50 – 70 % |
+| [Better Health Channel (Victoria, Australia)](https://www.betterhealth.vic.gov.au/health/HealthyLiving/exercise-intensity) | 50 – 70 % |
+
+There is no country setting; pass `bands` for the scale you need. For example,
+[Norway's Olympiatoppen scale](https://olt-skala.nif.no/en):
+
+```dart
+calculateZones(
+  HealthProfile(measuredMaxHr: 195),
+  bands: [
+    (55.0, 72.0), (72.0, 82.0), (82.0, 87.0),
+    (87.0, 92.0), (92.0, 100.0),
+  ],
+); // zones start at 107 / 140 / 160 / 170 / 179 bpm
+```
+
+`bands` follow the selected method. If `restingHr` is also set here they apply
+to the heart rate reserve, and with `lactateThresholdHr` to the LTHR.
+
+`moderateOrHigherDuration` counts from zone 3, which starts at 70 % by default,
+so it is a conservative count against all four definitions.
+
 ---
 
 ## Caution mode
@@ -232,8 +272,9 @@ Set `betaBlocker: true` or `heartCondition: true` to flag a caution profile.
   reliability — the prescribed cap is the definitive max and caution flags
   do not override the clinician's guidance.
 - **If no clinician cap is set**, the chosen method still runs but reliability
-  is forced to **low** and `ZoneConfiguration.reason` names the triggering
-  flags, inviting the user to obtain a clinician cap.
+  is forced to **low** (custom zones stay **high**) and
+  `ZoneConfiguration.reason` names the triggering flags, inviting the user to
+  obtain a clinician cap.
 
 ```dart
 calculateZones(HealthProfile(

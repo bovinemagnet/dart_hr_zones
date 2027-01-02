@@ -38,8 +38,11 @@ class TimeInZoneSummary {
 
   /// Total time spent in zone 3 or higher ("moderate-or-higher").
   ///
-  /// This maps to current public health guidelines that recommend
-  /// ≥ 150 minutes/week of moderate activity.
+  /// Health guidelines recommend at least 150 minutes of moderate activity a
+  /// week, but start "moderate" anywhere from 50 % to 64 % of max HR depending
+  /// on the country. With the default bands zone 3 starts at 70 % of max HR (or
+  /// of heart rate reserve for `ZoneMethod.hrrKarvonen`), so this total is a
+  /// conservative count of moderate activity.
   final Duration moderateOrHigherDuration;
 
   /// Recovery heart rate drop: peak session BPM minus the post-exercise

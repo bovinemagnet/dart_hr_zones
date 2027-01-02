@@ -2,7 +2,7 @@
 Paul Snow
 :description: All six age-based maximum heart rate formulas supported by hr_zones, with citations and sample calculations.
 
-When no measured maximum heart rate is available, `hr_zones` estimates it from age using one of six published formulas.
+When no measured maximum heart rate is available, `hr_zones` estimates it from age using one of six formulas.
 The formula is selected via `HealthProfile.maxHrFormula`; the default is `tanaka`.
 
 == Supported formulas
@@ -24,22 +24,22 @@ The formula is selected via `HealthProfile.maxHrFormula`; the default is `tanaka
 |`nes`
 |`211 − 0.64 × age`
 |Nes et al., 2013
-|Derived from a large Norwegian cross-sectional cohort. Slightly more accurate for fit adults; gentler age-related decline than Fox.
+|Derived from 3,320 healthy Norwegian adults (HUNT Fitness Study), with a standard error of 10.8 bpm. No effect of activity level or VO₂max was found. Gentler age-related decline than Fox.
 
 |`gellish2007`
 |`207 − 0.7 × age`
 |Gellish et al., 2007
-|Linear form derived from 908 healthy adults across a wide age range. Very similar to Tanaka; the intercept differs by 1 bpm.
+|Linear form derived from 908 exercise tests on 132 adults over 25 years. Very similar to Tanaka; the intercept differs by 1 bpm.
 
 |`astrand`
 |`216.6 − 0.84 × age`
-|Åstrand, 1952
-|Classical formula. Steeper age-related decline than Tanaka; tends to produce higher estimates for young adults and lower for older adults.
+|Robergs & Landwehr, 2002, from Åstrand, 1952 data
+|Not published by Åstrand. Fitted to his data for ages 11 to 33 only, so it is poorly supported for older adults. Steeper age-related decline than Tanaka.
 
 |`millerFaulkner`
 |`217 − 0.85 × age`
-|Miller, Wallace & Eggert, 1993
-|Meta-analytic adjustment of Fox-style estimates. Similar slope to Åstrand; 0.4 bpm higher intercept.
+|Commonly attributed to Miller, Wallace & Eggert, 1993
+|That paper reports `200 − 0.5 × age` for obese adults. The closest published match is Cooper's `217 − 0.845 × age` from 2,535 healthy men, as listed by Robergs & Landwehr (2002). The enum name is kept for compatibility.
 
 |===
 
@@ -56,8 +56,8 @@ Values are rounded to the nearest whole number as `MaxHrFormula.apply(age)` retu
 |`fox220`  |190 |180 |171
 |`nes`     |192 |185 |180
 |`gellish2007` |186 |179 |173
-|`astrand` |192 |183 |176
-|`millerFaulkner` |191 |183 |175
+|`astrand` |191 |183 |175
+|`millerFaulkner` |192 |183 |175
 |===
 
 NOTE: At age 40, `tanaka` and `fox220` give the same result (180 bpm) because their lines cross near that age.
@@ -80,7 +80,7 @@ final profileFox = HealthProfile(
 );
 print(profileFox.estimatedMaxHr); // 180
 
-// Nes for fit adults
+// Nes, from a Norwegian cohort
 final profileNes = HealthProfile(
   age: 40,
   maxHrFormula: MaxHrFormula.nes,
@@ -98,8 +98,8 @@ MaxHrFormula.tanaka.apply(30);         // 187
 MaxHrFormula.fox220.apply(30);         // 190
 MaxHrFormula.nes.apply(30);            // 192
 MaxHrFormula.gellish2007.apply(30);    // 186
-MaxHrFormula.astrand.apply(30);        // 192
-MaxHrFormula.millerFaulkner.apply(30); // 191
+MaxHrFormula.astrand.apply(30);        // 191
+MaxHrFormula.millerFaulkner.apply(30); // 192
 ----
 
 The `displayName` getter returns a human-readable string suitable for UI labels:
@@ -123,10 +123,8 @@ It is the modern consensus and performs well across a broad adult population.
 
 Use `fox220` only when you need to match output from a legacy system or educational context that uses `220 − age`.
 
-Use `nes` for cohorts of fit adults (recreational athletes and above) where the gentler age-related decline may be more appropriate.
+Use `nes`, `gellish2007`, `astrand`, or `millerFaulkner` when your application targets a specific research context that derived its reference ranges from one of those formulas, or when you are validating against a published study that used them.
 
-Use `gellish2007`, `astrand`, or `millerFaulkner` when your application targets a specific research context that derived its reference ranges from one of those formulas, or when you are validating against a published study that used them.
-
-IMPORTANT: All age-based formulas carry inherent uncertainty — individual max HRs can deviate by ±10–15 bpm from any formula prediction.
+IMPORTANT: All age-based formulas carry inherent uncertainty: the standard error of an age-based estimate is about 11 bpm, so roughly one person in three is further than that from the prediction.
 Where accuracy matters (clinical or competitive contexts), use a measured max HR or a clinician-prescribed cap instead.
 See xref:methods.adoc#clinician-cap[Clinician cap] and xref:methods.adoc#percent-of-measured-max[Percent of measured max].

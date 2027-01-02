@@ -24,7 +24,7 @@ Every calculation method in this library derives zone boundaries from an *anchor
 |2 |Zone 2 – Base Fitness |Light |Aerobic |60 – 70 %
 |3 |Zone 3 – Aerobic |Moderate |Aerobic |70 – 80 %
 |4 |Zone 4 – Lactate Threshold |Hard |Anaerobic |80 – 90 %
-|5 |Zone 5 – VO2 Max |Very Hard |VO2 Max |90 – 100 %
+|5 |Zone 5 – VO₂ Max |Very Hard |VO₂ Max |90 – 100 %
 |===
 
 Zone 5 has no upper bound (`upperBound` is `null`); it extends to the maximum heart rate.
@@ -63,7 +63,7 @@ The priority order is:
 |6 |Percent of estimated max |`HealthProfile.age` set (uses `maxHrFormula`)
 |===
 
-`calculateZones` returns `null` only when none of the six methods has sufficient data — in practice this means no age, no measured max, no LTHR, and no custom zones were supplied.
+`calculateZones` returns `null` only when none of the six methods has sufficient data — in practice this means no age, no measured max, no clinician cap, no LTHR, and no custom zones were supplied.
 
 == Reliability grading
 
@@ -79,27 +79,27 @@ The grading rules are:
 
 `high`:: Custom zones; clinician cap (always, even with caution flags); measured max HR without caution; Karvonen with measured max HR without caution; LTHR without caution.
 `medium`:: Estimated max HR without caution. Resting HR does not raise this: with only an age-estimated max it is ignored for zones.
-`low`:: Any non-clinician-cap result when caution mode is active (beta-blocker or heart condition set).
+`low`:: Any result other than custom zones or clinician cap when caution mode is active (beta-blocker or heart condition set).
 
 See xref:caution-mode.adoc[Caution Mode] for a full explanation of how caution flags interact with reliability and the clinician cap.
 
 == The reason string
 
 `ZoneConfiguration.reason` is a human-readable sentence explaining which method was used and why.
-It names any active caution flags and suggests a follow-up action when reliability is below `high`.
+It names any active caution flags and suggests a follow-up action when caution mode lowers reliability to `low`.
 Use it as tooltip or subtitle text in a UI.
 
 Example reason strings:
 
 [source,text]
 ----
-"Using heart rate reserve (Karvonen) method with measured maximum heart rate."
+"Using heart rate reserve (Karvonen) method"
 
-"Caution mode (beta blocker medication reported). Using percentage of estimated
-maximum heart rate (Tanaka). Consider setting a clinician-provided maximum
-heart rate."
+"Caution mode (beta blocker medication reported). Using age-estimated maximum
+heart rate (Tanaka (208 − 0.7 × age)). Consider setting a clinician-provided
+maximum heart rate."
 
-"Using clinician-prescribed maximum heart rate."
+"Using clinician-provided maximum heart rate"
 ----
 
 == CalculatedZone fields
@@ -123,3 +123,45 @@ Each `CalculatedZone` in `ZoneConfiguration.zones` exposes:
 |===
 
 The `containsBpm(int bpm)` helper returns `true` if the given BPM falls within the zone bounds.
+
+[#differences-between-countries]
+== Differences between countries
+
+Bodies define moderate effort differently, as a percentage of max HR:
+
+[cols="3,1", options="header"]
+|===
+|Body |Moderate effort
+
+|https://pmc.ncbi.nlm.nih.gov/articles/PMC8446279/[ACSM (US)] |64–76 %
+|https://pmc.ncbi.nlm.nih.gov/articles/PMC8446279/[ESC (Europe)] |55–74 %
+|https://www.bhf.org.uk/informationsupport/heart-matters-magazine/medical/ask-the-experts/heart-rate-exercise[British Heart Foundation (UK)] |50–70 %
+|https://www.betterhealth.vic.gov.au/health/HealthyLiving/exercise-intensity[Better Health Channel (Victoria, Australia)] |50–70 %
+|===
+
+The package has no country setting; pass `bands` to follow a particular scale.
+For example, the Norwegian https://olt-skala.nif.no/en[Olympiatoppen scale]:
+
+[source,dart]
+----
+final config = calculateZones(
+  HealthProfile(measuredMaxHr: 195),
+  bands: [
+    (55.0, 72.0), (72.0, 82.0), (82.0, 87.0),
+    (87.0, 92.0), (92.0, 100.0),
+  ],
+)!;
+
+print([for (final zone in config.zones) zone.lowerBound]);
+// [107, 140, 160, 170, 179]
+----
+
+WARNING: Bands follow the selected method.
+If `restingHr` is set alongside `measuredMaxHr` they apply to the heart rate reserve, and with `lactateThresholdHr` they apply to LTHR.
+
+With the default bands zone 3 starts at 70 % of max HR, so `moderateOrHigherDuration` is a conservative count against all four definitions.
+With Karvonen, zone 3 starts at 70 % of reserve, which ACSM classes as vigorous.
+
+Max HR formulas also fit populations differently: both the Fox and Tanaka formulas overestimated https://pmc.ncbi.nlm.nih.gov/articles/PMC9320369/[Korean participants over 15] and https://pubmed.ncbi.nlm.nih.gov/17533473/[older Brazilian women].
+The standard error of an age-based estimate is about 11 bpm (https://pubmed.ncbi.nlm.nih.gov/22376273/[HUNT Fitness Study]), so roughly one person in three is further than that from the prediction.
+A measured max is better than choosing a formula by country.

@@ -8,12 +8,16 @@
 /// [fox220] is kept for callers that need to match legacy tooling (`220 − age`,
 /// Fox, Naughton & Haskell, 1971).
 ///
-/// [nes] (Nes et al., 2013) is `211 − 0.64 × age`, derived from a large
-/// Norwegian cross-sectional study and slightly more accurate for fit adults.
+/// [nes] (Nes et al., 2013) is `211 − 0.64 × age`, derived from 3,320 healthy
+/// Norwegian adults.
 ///
 /// [gellish2007], [astrand], and [millerFaulkner] are additional published
 /// alternatives covering different cohorts; see each value's doc comment for
-/// the citation.
+/// the source and its limits.
+///
+/// The standard error of these estimates is about 11 bpm, so roughly one person
+/// in three is further than that from the prediction. A measured maximum is
+/// better than choosing between formulas.
 enum MaxHrFormula {
   /// Tanaka 2001: `208 − 0.7 × age`. Modern default.
   tanaka,
@@ -22,19 +26,23 @@ enum MaxHrFormula {
   /// for older adults.
   fox220,
 
-  /// Nes et al. 2013: `211 − 0.64 × age`. Large Norwegian sample.
+  /// Nes et al. 2013: `211 − 0.64 × age`. From 3,320 healthy Norwegian adults;
+  /// standard error 10.8 bpm.
   nes,
 
-  /// Gellish et al. 2007: `207 − 0.7 × age`. Linear form derived from 908
-  /// healthy adults across a wide age range.
+  /// Gellish et al. 2007: `207 − 0.7 × age`. Derived from 908 exercise tests on
+  /// 132 adults, repeated over 25 years.
   gellish2007,
 
-  /// Åstrand 1952: `216.6 − 0.84 × age`. Classical formula with a steeper
-  /// age-related decline than Tanaka.
+  /// `216.6 − 0.84 × age`. Fitted by Robergs & Landwehr (2002) to data
+  /// published by Åstrand in 1952. That data covers ages 11 to 33 only, so the
+  /// formula is poorly supported for older adults.
   astrand,
 
-  /// Miller, Wallace & Eggert 1993: `217 − 0.85 × age`. Derived from a
-  /// meta-analytic adjustment of earlier Fox-style estimates.
+  /// `217 − 0.85 × age`. Commonly attributed to Miller, Wallace & Eggert
+  /// (1993), but that paper reports `200 − 0.5 × age` for obese adults. The
+  /// closest published match is Cooper's `217 − 0.845 × age`, from 2,535 healthy
+  /// men, as listed by Robergs & Landwehr (2002).
   millerFaulkner,
 }
 

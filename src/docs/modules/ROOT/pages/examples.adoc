@@ -48,13 +48,13 @@ void main() {
 Method:      percentOfEstimatedMax
 Reliability: medium
 Max HR:      184 bpm
-Reason:      Using percentage of estimated maximum heart rate (Tanaka).
+Reason:      Using age-estimated maximum heart rate (Tanaka (208 − 0.7 × age))
 
 Zone 1 – Recovery: 92–110 bpm  [Easy]
 Zone 2 – Base Fitness: 110–129 bpm  [Light]
 Zone 3 – Aerobic: 129–147 bpm  [Moderate]
 Zone 4 – Lactate Threshold: 147–166 bpm  [Hard]
-Zone 5 – VO2 Max: 166–max bpm  [Very Hard]
+Zone 5 – VO₂ Max: 166–max bpm  [Very Hard]
 ----
 
 === Notes
@@ -101,11 +101,11 @@ void main() {
   // Simulate a 45-minute session: warm-up, threshold blocks, cool-down.
   final readings = [
     HrReading(bpm: 120, elapsed: Duration.zero),
-    HrReading(bpm: 138, elapsed: Duration(minutes: 10)),   // zone 2
+    HrReading(bpm: 138, elapsed: Duration(minutes: 10)),   // zone 1
     HrReading(bpm: 162, elapsed: Duration(minutes: 15)),   // zone 4
     HrReading(bpm: 168, elapsed: Duration(minutes: 30)),   // zone 5
-    HrReading(bpm: 155, elapsed: Duration(minutes: 40)),   // zone 4
-    HrReading(bpm: 130, elapsed: Duration(minutes: 45)),   // zone 2
+    HrReading(bpm: 155, elapsed: Duration(minutes: 40)),   // zone 3
+    HrReading(bpm: 130, elapsed: Duration(minutes: 45)),   // zone 1
     // Recovery reading taken 60 s after end of session.
     HrReading(bpm: 98,  elapsed: Duration(minutes: 46)),
   ];

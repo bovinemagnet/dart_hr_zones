@@ -18,7 +18,7 @@ Colours, labels, and zone bands are all overridable per call, so the library ada
 * *Six max-HR formulas* — Tanaka (default), Fox 220, Nes, Gellish 2007, Åstrand, and Miller–Faulkner; selectable per profile.
 * *Reliability grading* — `high`, `medium`, or `low` based on input quality and medical flags.
 * *Clinician-first safety* — a clinician-prescribed cap overrides caution mode with `high` reliability.
-* *Caution mode* — beta-blocker and heart-condition flags downgrade reliability when no clinician cap is present.
+* *Caution mode* — beta-blocker and heart-condition flags downgrade reliability when no clinician cap or custom zones are present.
 * *Time-in-zone analysis* — per-zone durations, moderate-or-higher totals, and cooldown-gated recovery HR drop.
 * *Training load* — Edwards TRIMP (zone-weighted minutes) and Banister TRIMP (HRR-weighted exponential).
 * *Configurable outputs* — override zone bands, combined labels, effort labels, physiological labels, and colours per call.

@@ -39,9 +39,9 @@ It works with any zone configuration — max-HR-based, LTHR-anchored, or custom.
 [source,dart]
 ----
 final readings = [
-  HrReading(bpm: 120, elapsed: Duration.zero),
-  HrReading(bpm: 140, elapsed: Duration(minutes: 20)),  // 20 min in zone 2
-  HrReading(bpm: 158, elapsed: Duration(minutes: 40)),  // 20 min in zone 3
+  HrReading(bpm: 140, elapsed: Duration.zero),          // 20 min in zone 2
+  HrReading(bpm: 150, elapsed: Duration(minutes: 20)),  // 20 min in zone 3
+  HrReading(bpm: 158, elapsed: Duration(minutes: 40)),
 ];
 
 final config = calculateZones(HealthProfile(measuredMaxHr: 184, restingHr: 60))!;

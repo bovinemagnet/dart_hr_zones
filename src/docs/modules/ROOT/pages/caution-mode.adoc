@@ -7,7 +7,7 @@ It signals that standard age- or effort-based zone calculation may produce unsaf
 
 == What caution mode does
 
-When caution mode is active and *no clinician cap is set*, the priority chain still runs normally and returns a `ZoneConfiguration` as usual.
+When caution mode is active and *neither a clinician cap nor custom zones are set*, the priority chain still runs normally and returns a `ZoneConfiguration` as usual.
 The difference is:
 
 * `ZoneConfiguration.reliability` is forced to `low`, regardless of the method chosen.
@@ -28,8 +28,8 @@ print(config.method.name);      // percentOfEstimatedMax
 print(config.reliability.name); // low
 print(config.reason);
 // "Caution mode (beta blocker medication reported). Using age-estimated
-//  maximum heart rate (Tanaka). Consider setting a clinician-provided maximum
-//  heart rate."
+//  maximum heart rate (Tanaka (208 − 0.7 × age)). Consider setting a
+//  clinician-provided maximum heart rate."
 ----
 
 == Why beta-blockers matter

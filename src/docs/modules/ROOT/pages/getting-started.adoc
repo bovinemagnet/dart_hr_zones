@@ -23,7 +23,7 @@ Or add it manually to `pubspec.yaml` and run `dart pub get`:
 [source,yaml]
 ----
 dependencies:
-  hr_zones: ^0.0.2
+  hr_zones: ^0.0.3
 ----
 
 [source,bash]
@@ -75,12 +75,12 @@ Expected output (age 35, Tanaka formula estimates max HR as 184 bpm):
 Method:      percentOfEstimatedMax
 Reliability: medium
 Max HR used: 184 bpm
-Reason:      Using percentage of estimated maximum heart rate (Tanaka).
-Zone 1 – Recovery (Easy): 92–110 bpm
-Zone 2 – Base Fitness (Light): 110–129 bpm
-Zone 3 – Aerobic (Moderate): 129–147 bpm
-Zone 4 – Lactate Threshold (Hard): 147–166 bpm
-Zone 5 – VO2 Max (Very Hard): 166–max bpm
+Reason:      Using age-estimated maximum heart rate (Tanaka (208 − 0.7 × age))
+Easy (Recovery): 92–110 bpm
+Light (Aerobic): 110–129 bpm
+Moderate (Aerobic): 129–147 bpm
+Hard (Anaerobic): 147–166 bpm
+Very Hard (VO₂ Max): 166–max bpm
 ----
 
 NOTE: `calculateZones` returns `null` only when no method in the priority chain has sufficient data. With age alone it always succeeds by falling back to the age-estimated max.
@@ -88,7 +88,7 @@ NOTE: `calculateZones` returns `null` only when no method in the priority chain 
 == Adding a resting heart rate
 
 Supplying `restingHr` on its own does not change the zones.
-The HRR/Karvonen method needs a measured max HR as well, because applying reserve-based bands to an age-estimated max overstates every zone and carries the estimate's error into them:
+This package uses the HRR/Karvonen method only when a measured max HR is also set: the default bands are percentages of max HR, and applied to the reserve they start zone 1 at moderate effort.
 
 [source,dart]
 ----

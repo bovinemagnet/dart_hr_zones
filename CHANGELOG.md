@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.3] - 2026-11-21
+## [0.0.3] - 2027-01-02
 
 ### Added
 
@@ -26,12 +26,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   estimated max they put zone 1 at moderate effort: for age 52 with resting
   HR 65, zone 1 was 119–129 bpm and is now 86–103 bpm. Callers that relied on
   Karvonen with only `age` and `restingHr` will see lower zone boundaries.
-  Training load (`calculateBanisterTrimp`) is unchanged.
+  The public API is unchanged.
+
+  Results computed from the zones move too. For these profiles the same
+  readings can fall in higher zones, so `moderateOrHigherDuration` and
+  `calculateEdwardsTrimp` stay the same or rise. Avoid comparing them with
+  figures saved from 0.0.2. `calculateBanisterTrimp` is unchanged.
 - Commented out the automated `dart pub publish` step in
   `.github/workflows/publish.yaml`. Publishing to pub.dev is now manual
   (`dart pub publish`) until automated publishing from GitHub Actions is
   enabled in the package admin. Tag pushes still run analyze, test, and
   `pub publish --dry-run`.
+
+### Documentation
+
+- Corrected the package description, README and library documentation, which
+  described five calculation methods rather than six (LTHR / Friel was
+  missing).
+- Clarified in the README that LTHR zones keep the default labels, and that
+  custom zones stay `high` reliability in caution mode.
+- Corrected the sources given for `MaxHrFormula.nes`, `gellish2007`, `astrand`
+  and `millerFaulkner`. The formulas and names are unchanged.
+- Documented that guidelines define moderate effort differently by country, how
+  to match a national scale with `bands`, and that `bands` apply to the heart
+  rate reserve when Karvonen is selected.
 
 ## [0.0.2] - 2026-04-17
 

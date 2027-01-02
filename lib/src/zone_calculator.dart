@@ -251,9 +251,11 @@ const List<int> _defaultColors = [
 /// 6. [ZoneMethod.percentOfEstimatedMax] — using
 ///    [HealthProfile.maxHrFormula] (default Tanaka `208 − 0.7 × age`).
 ///
-/// For max-HR-based methods, [bands] entries are fractions of the resolved
-/// max HR. For [ZoneMethod.lthrFriel] they are fractions of LTHR; when
-/// omitted, Friel's default 5-zone bands are used.
+/// [bands] entries are percentages of whatever the selected method is based
+/// on: max HR for the percent-of-max methods and the clinician cap, heart rate
+/// reserve for [ZoneMethod.hrrKarvonen], and LTHR for [ZoneMethod.lthrFriel].
+/// When omitted, Friel's 5-zone bands are used for LTHR and 50–100 % for the
+/// rest. Custom zones ignore [bands].
 ///
 /// Returns `null` if none of the methods can produce zones from the available
 /// data.
@@ -331,9 +333,9 @@ ZoneConfiguration? calculateZones(
     );
   }
 
-  // 4. HRR / Karvonen — only on a measured max. The default bands applied to
-  // the reserve of an age-estimated max put zone 1 at moderate effort, and
-  // the estimate's error is carried into every zone.
+  // 4. HRR / Karvonen — only on a measured max. The default bands are
+  // percentages of max HR; applied to the reserve they start zone 1 at
+  // moderate effort, so an age-estimated max uses step 6 instead.
   final measuredMax = profile.measuredMaxHr;
   final restingHr = profile.restingHr;
   if (measuredMax != null && restingHr != null) {
